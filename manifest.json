@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "ChatGPT 对话导航",
+  "version": "0.1.0",
+  "description": "在 chatgpt.com 右侧显示对话目录，快速定位每一轮对话。",
+  "permissions": ["storage"],
+  "host_permissions": ["https://chatgpt.com/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://chatgpt.com/*"],
+      "js": ["src/content/utils.js", "src/content/content_script.js"],
+      "css": ["src/content/ui.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
+
+
