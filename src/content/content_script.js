@@ -31,6 +31,15 @@
     return text.length > 0;
   }
 
+  function hasContent(el) {
+    // 先检查是否有文本
+    if (isVisibleText(el)) return true;
+
+    // 如果没有文本，检查是否有媒体内容（图片、视频、文件等）
+    const { detectMediaContent } = window.CgptNavUtils;
+    return !!detectMediaContent(el);
+  }
+
   function findMessageElements(mainEl) {
     const byRole = mainEl.querySelectorAll("[data-message-author-role]");
     if (byRole.length) return Array.from(byRole);
@@ -50,8 +59,7 @@
   function scanRoundsOrMessages(mainEl) {
     const { buildPreview } = window.CgptNavUtils;
     const nodes = findMessageElements(mainEl)
-      .filter((el) => !isInsideSidebar(el))
-      .filter(isVisibleText);
+      .filter((el) => !isInsideSidebar(el));
 
     const items = [];
     let lastRole = "assistant";
@@ -60,13 +68,18 @@
     nodes.forEach((el) => {
       const role = detectRole(el, lastRole === "user" ? "assistant" : "user");
       lastRole = role;
+
+      // 只处理用户消息
       if (role !== "user") return;
+
+      // 确认是用户消息后，再检查是否有内容（文本或媒体）
+      if (!hasContent(el)) return;
 
       roundIndex += 1;
       const id = `round_${String(roundIndex).padStart(4, "0")}`;
       el.dataset.cgptNavId = id;
 
-      const preview = buildPreview(el.innerText || el.textContent || "");
+      const preview = buildPreview(el.innerText || el.textContent || "", 60, el);
       items.push({
         id,
         index: roundIndex,
